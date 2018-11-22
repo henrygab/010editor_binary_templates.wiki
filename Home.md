@@ -4,13 +4,15 @@ Neither this wiki nor the repository are authorized or sanctioned by Sweetscape 
 ### Purpose
 This wiki was created to help increase knowledge of the 010 Editor's binary template / scripting capability, with a focus on the less-obvious results of certain language features.
 
-For those with existing knowledge of C / C++ / .NET, there are definitely some behaviors that won't fit your existing mental model.  I've spent significant time debugging issues caused by these differences.  My goal is to capture some of those behaviors, so you won't have to spend your time debugging similar issues.
+For those with existing knowledge of C / C++ / .NET, I list some behaviors that didn't fit my existing mental model.  I've spent significant time debugging issues caused by these differences.  My goal is to capture some of those behaviors, so you won't have to spend your time debugging similar issues.
 
 ### Learned Good Habits
 When writing binary templates / scripts, it's easy to treat the code as C code, with some nice added capabilities (such as structures that take parameters).  Here's some quick tips that can help save you time long-term:
 
-1. Use local variables **_only_** in functions (not in structure definitions). See [Issue #14](https://github.com/henrygab/010editor_binary_templates/issues/14).
+1. Use local variables **_only_** in functions (not in structure definitions). See [Issue #14](https://github.com/henrygab/010editor_binary_templates/issues/14).  If you do this, you might be able to benefit from optimized arrays.
+
 2. Declare all local variables at the start of the function (or struct, if ignoring prior advice).  See [Issue #12](https://github.com/henrygab/010editor_binary_templates/issues/12).
+
 3. Don't use the variable 'this' within a structure definition.  It will work fine... until it doesn't, due to optimized arrays.  The only exception is when you Assert() that sizeof(this) is the size of a single instance of your structure, to help you catch any accidental use of optimized arrays....
 
 ### Optimized Arrays
@@ -22,7 +24,7 @@ It's a pretty neat hack, and … with great power, comes great … risks. (apolo
 2. Get in the habit of declaring every single struct with the explicit <optimize=false> attribute.
 3. If your `typedef`'d struct has a fixed (on-disk) size  X, use `Assert(sizeof(this) == X)` to ensure someone isn't explicitly allocating you as an optimized array.  This is because the 'this' pointer will magically change from your expected type, into a fancy optimized array type, with a total size equal to `numElements * X`.
 4. Once you understand optimized arrays, still don't use them, until you have a performance problem that needs them.
-5. Once you have a perf problem that requires optimized arrays, ensure you have test cases that exercise **every** code path in your structure definition.  Even then, be cautious.
+5. Once you have a perf problem that requires optimized arrays, and you don't use local variables, and you don't use the 'this' variable in the structure definition, then you might be able to use optimized arrays safely.  Still, ensure you have test cases that exercise **every** code path in your structure definition.  Even then, be cautious about using them.
 
 ### Local Variables
 For non-optimized arrays, local variables work exactly as you might expect.  They store values that are associated with the structure.  Life is good.
